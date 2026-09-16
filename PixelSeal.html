@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixelSeal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23007AFF'/%3E%3Cstop offset='1' stop-color='%235E5CE6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='110' fill='url(%23g)'/%3E%3Cellipse cx='256' cy='220' rx='100' ry='100' fill='white'/%3E%3Cpath d='M226 300 L256 402 L286 300 Z' fill='white'/%3E%3Crect x='221' y='197' width='26' height='26' fill='%23007AFF'/%3E%3Crect x='265' y='197' width='26' height='26' fill='%23007AFF'/%3E%3Crect x='221' y='241' width='26' height='26' fill='%23007AFF'/%3E%3Crect x='265' y='241' width='26' height='26' fill='%23007AFF'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F2F2F7;
+    --card: #FFFFFF;
+    --card2: #F2F2F7;
+    --blue: #007AFF;
+    --green: #34C759;
+    --text: #1C1C1E;
+    --text2: #8E8E93;
+    --text3: #C7C7CC;
+    --line: #E5E5EA;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "SF Pro Display", "PingFang SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ---------- 顶部导航栏 ---------- */
+  .navbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .navbar .title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-right: auto;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: 8px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity .15s;
+    white-space: nowrap;
+  }
+  .btn:hover { opacity: .85; }
+  .btn:disabled { background: var(--text3); cursor: not-allowed; opacity: 1; }
+  .btn.secondary { background: #E9E9EB; color: var(--text); }
+  .file-label { position: relative; overflow: hidden; }
+  .file-label input[type=file] {
+    position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+    opacity: 0; cursor: pointer;
+  }
+
+  /* ---------- 状态栏 ---------- */
+  .status {
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    padding: 7px 20px;
+    color: var(--text2);
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  /* ---------- 主体三栏 ---------- */
+  .main {
+    flex: 1;
+    display: flex;
+    gap: 0;
+    min-height: 0;
+  }
+  .pane {
+    background: var(--card);
+    border-radius: var(--radius);
+    margin: 12px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .pane-head {
+    padding: 12px 16px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    flex-shrink: 0;
+  }
+  .pane-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: auto;
+    background: #E5E5EA;
+    background-image:
+      linear-gradient(45deg, #F2F2F7 25%, transparent 25%),
+      linear-gradient(-45deg, #F2F2F7 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #F2F2F7 75%),
+      linear-gradient(-45deg, transparent 75%, #F2F2F7 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  }
+  .pane-body canvas {
+    max-width: 100%;
+    max-height: 100%;
+    display: block;
+  }
+  .placeholder {
+    color: var(--text3);
+    font-size: 14px;
+    text-align: center;
+    padding: 30px;
+  }
+
+  /* 左中图区 */
+  .left-col, .mid-col { flex: 1; }
+
+  /* ---------- 右侧控制面板 ---------- */
+  .right-col { flex: 0 0 340px; }
+  .controls {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 12px 20px;
+  }
+  .section {
+    background: var(--card);
+    border-radius: var(--radius);
+    margin-top: 12px;
+    padding: 14px;
+  }
+  .section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    margin-bottom: 12px;
+  }
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 4px;
+  }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row > * { flex: 0 0 auto; }
+  .row > input[type=range] { flex: 1; min-width: 0; }
+
+  select, input[type=text], input[type=number] {
+    width: 100%;
+    background: var(--card2);
+    border: none;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+  }
+  select:focus, input:focus { border: 1px solid var(--blue); }
+  input[type=number] { width: 58px; text-align: center; }
+  input[type=color] {
+    width: 34px; height: 34px; border: none; border-radius: 8px;
+    background: transparent; padding: 0; cursor: pointer;
+  }
+  input[type=range] {
+    -webkit-appearance: none;
+    height: 6px;
+    border-radius: 3px;
+    background: #E5E5EA;
+    outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+    cursor: pointer;
+  }
+
+  /* iOS 开关 */
+  .switch { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .switch input { display: none; }
+  .switch .track {
+    width: 44px; height: 26px; border-radius: 13px;
+    background: #E5E5EA; transition: background .2s; position: relative;
+  }
+  .switch .track::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3);
+    transition: transform .2s;
+  }
+  .switch input:checked + .track { background: var(--green); }
+  .switch input:checked + .track::after { transform: translateX(18px); }
+
+  .color-btn {
+    width: 34px; height: 34px; border-radius: 8px;
+    border: 1px solid var(--line); cursor: pointer; padding: 0;
+  }
+  .file-btn {
+    width: 100%; background: var(--card2); border: none; border-radius: 8px;
+    padding: 8px 12px; font-size: 13px; color: var(--blue); cursor: pointer;
+    text-align: left;
+  }
+  .path-hint { font-size: 11px; color: var(--text3); margin-top: 4px; word-break: break-all; }
+  .divider { height: 1px; background: var(--line); margin: 14px 0; }
+
+  /* ---------- 图片信息列表 ---------- */
+  .info-group-title {
+    font-size: 12px; font-weight: 700; color: var(--blue);
+    margin: 12px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line);
+  }
+  .info-group-title:first-child { margin-top: 0; }
+  .info-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 4px 0; font-size: 12px;
+  }
+  .info-row .k { color: var(--text2); flex-shrink: 0; margin-right: 10px; }
+  .info-row .v { color: var(--text); text-align: right; word-break: break-all; max-width: 65%; }
+  .info-empty { color: var(--text3); font-size: 12px; padding: 8px 0; text-align: center; }
+</style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="title">PixelSeal</div>
+    <button class="btn secondary file-label">
+      导入图片
+      <input type="file" id="mainFile" accept="image/*">
+    </button>
+    <button class="btn" id="btnExport" disabled>导出图片</button>
+  </div>
+
+  <div class="main">
+    <!-- 左：原图 -->
+    <div class="pane left-col">
+      <div class="pane-head">原图</div>
+      <div class="pane-body" id="originalBody">
+        <div class="placeholder">导入图片后在此显示</div>
+      </div>
+    </div>
+
+    <!-- 中：预览 -->
+    <div class="pane mid-col">
+      <div class="pane-head">加水印后实时预览</div>
+      <div class="pane-body" id="previewBody">
+        <canvas id="previewCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- 右：控制面板 -->
+    <div class="pane right-col">
+      <div class="pane-head">参数调整</div>
+      <div class="controls">
+
+        <!-- 位置与变换 -->
+        <div class="section">
+          <div class="section-title">位置与变换</div>
+          <label class="switch field" style="margin-bottom:12px;">
+            <input type="checkbox" id="chkCombined" checked>
+            <span class="track"></span>
+            组合模式（文本+图片捆绑）
+          </label>
+          <div class="field" id="sharedPos">
+            <label>位置</label>
+            <select id="selAnchor">
+              <option value="tl">左上</option><option value="tc">上中</option><option value="tr">右上</option>
+              <option value="ml">左中</option><option value="c">居中</option><option value="mr">右中</option>
+              <option value="bl">左下</option><option value="bc">下中</option><option value="br" selected>右下</option>
+              <option value="custom">自定义</option>
+            </select>
+          </div>
+          <div class="field"><label>边距 (%)</label>
+            <div class="row"><input type="range" id="rngMargin" min="0" max="20" value="2"><input type="number" id="numMargin" min="0" max="20" value="2"></div>
+          </div>
+          <div class="field" id="customXY" style="display:none;">
+            <label>自定义 X (%)</label>
+            <div class="row"><input type="range" id="rngX" min="0" max="100" value="50"><input type="number" id="numX" min="0" max="100" value="50"></div>
+            <label style="margin-top:8px;">自定义 Y (%)</label>
+            <div class="row"><input type="range" id="rngY" min="0" max="100" value="90"><input type="number" id="numY" min="0" max="100" value="90"></div>
+          </div>
+          <!-- 独立定位 -->
+          <div id="independentPos" style="display:none;">
+            <div class="divider"></div>
+            <div class="field"><label>文本位置</label><select id="selTextAnchor"><option value="br" selected>右下</option><option value="tl">左上</option><option value="c">居中</option><option value="custom">自定义</option></select></div>
+            <div class="field"><label>图片位置</label><select id="selImageAnchor"><option value="br" selected>右下</option><option value="tl">左上</option><option value="c">居中</option><option value="custom">自定义</option></select></div>
+          </div>
+        </div>
+
+        <!-- 组合设置 -->
+        <div class="section" id="combinedSettings">
+          <div class="section-title">组合设置</div>
+          <div class="field"><label>布局方向</label>
+            <select id="selLayout">
+              <option value="horizontal" selected>左右（图片左+文字右）</option>
+              <option value="vertical">上下（图片上+文字下）</option>
+            </select>
+          </div>
+          <div class="field"><label>图文间距 (‰)</label>
+            <div class="row"><input type="range" id="rngGap" min="0" max="50" value="15"><input type="number" id="numGap" min="0" max="50" value="15"></div>
+          </div>
+          <div class="field"><label>整体旋转 (°)</label>
+            <div class="row"><input type="range" id="rngCombRot" min="-180" max="180" value="0"><input type="number" id="numCombRot" min="-180" max="180" value="0"></div>
+          </div>
+        </div>
+
+        <!-- 文本水印 -->
+        <div class="section">
+          <div class="section-title">文本水印</div>
+          <label class="switch field" style="margin-bottom:12px;">
+            <input type="checkbox" id="chkText" checked>
+            <span class="track"></span>
+            启用文本水印
+          </label>
+          <div class="field"><label>文本内容</label><input type="text" id="txtContent" value="© 水印"></div>
+          <div class="field"><label>颜色</label>
+            <div class="row"><input type="color" id="txtColor" value="#ffffff"><label class="switch"><input type="checkbox" id="chkStroke"><span class="track"></span>描边</label></div>
+          </div>
+          <div class="field"><label>透明度 (%)</label>
+            <div class="row"><input type="range" id="rngTextOpacity" min="0" max="100" value="70"><input type="number" id="numTextOpacity" min="0" max="100" value="70"></div>
+          </div>
+          <div class="field"><label>倾斜 (°)</label>
+            <div class="row"><input type="range" id="rngTextRot" min="-90" max="90" value="0"><input type="number" id="numTextRot" min="-90" max="90" value="0"></div>
+          </div>
+          <div class="field"><label>大小 (%)</label>
+            <div class="row"><input type="range" id="rngTextScale" min="1" max="50" value="8"><input type="number" id="numTextScale" min="1" max="50" value="8"></div>
+          </div>
+        </div>
+
+        <!-- 图片水印 -->
+        <div class="section">
+          <div class="section-title">图片水印</div>
+          <label class="switch field" style="margin-bottom:12px;">
+            <input type="checkbox" id="chkImage">
+            <span class="track"></span>
+            启用图片水印
+          </label>
+          <div class="field">
+            <button class="file-btn file-label">导入水印图片…
+              <input type="file" id="wmFile" accept="image/*">
+            </button>
+            <div class="path-hint" id="wmPathHint">未选择</div>
+          </div>
+          <div class="field"><label>透明度 (%)</label>
+            <div class="row"><input type="range" id="rngImageOpacity" min="0" max="100" value="50"><input type="number" id="numImageOpacity" min="0" max="100" value="50"></div>
+          </div>
+          <div class="field"><label>倾斜 (°)</label>
+            <div class="row"><input type="range" id="rngImageRot" min="-90" max="90" value="0"><input type="number" id="numImageRot" min="-90" max="90" value="0"></div>
+          </div>
+          <div class="field"><label>大小 (%)</label>
+            <div class="row"><input type="range" id="rngImageScale" min="1" max="50" value="25"><input type="number" id="numImageScale" min="1" max="50" value="25"></div>
+          </div>
+        </div>
+
+        <!-- 图片信息 -->
+        <div class="section" id="infoSection">
+          <div class="section-title">照片参数</div>
+          <div id="infoContent">
+            <div class="info-empty">导入图片后显示</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="status" id="statusBar">就绪</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 状态 =====
+  var state = {
+    baseImage: null,      // HTMLImageElement 原图
+    wmImage: null,        // HTMLImageElement 水印图
+    wmDataURL: null,
+    fileName: '',
+    fileSize: 0,
+    fileExt: ''
+  };
+
+  // ===== DOM 引用 =====
+  var $ = function (id) { return document.getElementById(id); };
+  var mainFile = $('mainFile'), wmFile = $('wmFile');
+  var originalBody = $('originalBody'), previewBody = $('previewBody'), previewCanvas = $('previewCanvas');
+  var statusBar = $('statusBar');
+
+  // ===== 绑定滑块+数字输入双向同步 =====
+  function bindRange(rngId, numId) {
+    var rng = $(rngId), num = $(numId);
+    rng.addEventListener('input', function () { num.value = rng.value; render(); });
+    num.addEventListener('input', function () {
+      var v = parseInt(num.value, 10) || 0;
+      v = Math.max(parseInt(num.min, 10), Math.min(parseInt(num.max, 10), v));
+      rng.value = v; render();
+    });
+  }
+  [
+    ['rngMargin','numMargin'],['rngX','numX'],['rngY','numY'],
+    ['rngGap','numGap'],['rngCombRot','numCombRot'],
+    ['rngTextOpacity','numTextOpacity'],['rngTextRot','numTextRot'],['rngTextScale','numTextScale'],
+    ['rngImageOpacity','numImageOpacity'],['rngImageRot','numImageRot'],['rngImageScale','numImageScale']
+  ].forEach(function (p) { bindRange(p[0], p[1]); });
+
+  // 触发重绘的控件
+  ['chkCombined','selAnchor','selLayout','selTextAnchor','selImageAnchor',
+   'chkText','txtContent','txtColor','chkStroke','chkImage'].forEach(function (id) {
+    $(id).addEventListener(id === 'txtContent' ? 'input' : 'change', render);
+  });
+
+  // 锚点自定义 X/Y 显示
+  $('selAnchor').addEventListener('change', function () {
+    $('customXY').style.display = this.value === 'custom' ? '' : 'none';
+  });
+  // 组合模式切换显示
+  $('chkCombined').addEventListener('change', function () {
+    $('combinedSettings').style.display = this.checked ? '' : 'none';
+    $('independentPos').style.display = this.checked ? 'none' : '';
+    render();
+  });
+
+  // ===== 导入原图 =====
+  mainFile.addEventListener('change', function () {
+    var f = this.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var buf = e.target.result;
+      var exif = parseExif(buf);
+      var img = new Image();
+      img.onload = function () {
+        state.baseImage = img;
+        state.fileName = f.name;
+        state.fileSize = f.size;
+        state.fileExt = extFromName(f.name);
+        originalBody.innerHTML = '';
+        originalBody.appendChild(pano(img, false));
+        $('btnExport').disabled = false;
+        showInfo(img, exif);
+        statusBar.textContent = '已加载：' + f.name + ' · ' + img.width + '×' + img.height;
+        render();
+      };
+      img.onerror = function () {
+        statusBar.textContent = '无法解析该图片（RAW/TIFF/HEIC 请用桌面版）';
+      };
+      img.src = URL.createObjectURL(f);
+    };
+    reader.readAsArrayBuffer(f);
+  });
+
+  // ===== 导入水印图 =====
+  wmFile.addEventListener('change', function () {
+    var f = this.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        state.wmImage = img;
+        $('wmPathHint').textContent = f.name;
+        $('wmPathHint').style.color = '#007AFF';
+        $('chkImage').checked = true;
+        render();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(f);
+  });
+
+  // 点击原图也触发导入
+  originalBody.addEventListener('click', function () {
+    if (!state.baseImage) mainFile.click();
+  });
+
+  // ===== EXIF 解析器 =====
+  var EXIF_CN = {
+    'Make': '相机制造商', 'Model': '相机型号', 'LensModel': '镜头型号',
+    'LensMake': '镜头制造商', 'LensSerialNumber': '镜头序列号',
+    'BodySerialNumber': '相机序列号', 'DateTimeOriginal': '拍摄时间',
+    'DateTimeDigitized': '数字化时间', 'ExposureTime': '曝光时间',
+    'FNumber': '光圈值', 'ISOSpeedRatings': 'ISO 感光度',
+    'FocalLength': '焦距', 'FocalLengthIn35mmFilm': '35mm 等效焦距',
+    'MaxApertureValue': '最大光圈', 'Flash': '闪光灯',
+    'WhiteBalance': '白平衡', 'MeteringMode': '测光模式',
+    'ExposureMode': '曝光模式', 'ExposureBiasValue': '曝光补偿',
+    'ExposureProgram': '拍摄程序', 'SceneCaptureType': '场景类型',
+    'Contrast': '对比度', 'Saturation': '饱和度', 'Sharpness': '锐度',
+    'Orientation': '方向', 'Software': '软件', 'Artist': '作者',
+    'Copyright': '版权', 'ColorSpace': '色彩空间'
+  };
+
+  var TAG_IDS = {
+    0x010F:'Make', 0x0110:'Model', 0x0131:'Software', 0x0132:'DateTime',
+    0x013B:'Artist', 0x8298:'Copyright', 0xA434:'LensModel',
+    0xA433:'LensMake', 0xA435:'LensSerialNumber', 0xA431:'BodySerialNumber',
+    0x9003:'DateTimeOriginal', 0x9004:'DateTimeDigitized',
+    0x0112:'Orientation', 0xA001:'ColorSpace',
+    0x829A:'ExposureTime', 0x829D:'FNumber', 0x8827:'ISOSpeedRatings',
+    0x920A:'FocalLength', 0xA405:'FocalLengthIn35mmFilm',
+    0x9205:'MaxApertureValue', 0x9209:'Flash', 0xA403:'WhiteBalance',
+    0x9207:'MeteringMode', 0xA402:'ExposureMode',
+    0x9204:'ExposureBiasValue', 0x8822:'ExposureProgram',
+    0xA406:'SceneCaptureType', 0xA408:'Contrast', 0xA409:'Saturation',
+    0xA40A:'Sharpness'
+  };
+
+  function parseExif(buf) {
+    var result = {};
+    if (!buf || buf.byteLength < 12) return result;
+    var dv = new DataView(buf);
+    // 找 APP1 段 "Exif\0\0"
+    var offset = -1;
+    if (dv.getUint8(0) === 0xFF && dv.getUint8(1) === 0xD8) {
+      var i = 2;
+      while (i < dv.byteLength - 4) {
+        if (dv.getUint8(i) !== 0xFF) { i++; continue; }
+        var marker = dv.getUint8(i + 1);
+        if (marker === 0xE1) {
+          if (dv.getUint8(i + 4) === 0x45 && dv.getUint8(i + 5) === 0x78 &&
+              dv.getUint8(i + 6) === 0x69 && dv.getUint8(i + 7) === 0x66) {
+            offset = i + 10; // 跳过 "Exif\0\0"
+            break;
+          }
+        }
+        var segLen = dv.getUint16(i + 2);
+        i += 2 + segLen;
+      }
+    }
+    if (offset < 0) return result;
+
+    // TIFF 头
+    var little;
+    if (dv.getUint8(offset) === 0x49 && dv.getUint8(offset+1) === 0x49) little = true;
+    else if (dv.getUint8(offset) === 0x4D && dv.getUint8(offset+1) === 0x4D) little = false;
+    else return result;
+
+    function read16(o) { return dv.getUint16(o, little); }
+    function read32(o) { return dv.getUint32(o, little); }
+
+    var ifd0 = offset + read32(offset + 4);
+    if (ifd0 < offset || ifd0 >= dv.byteLength) return result;
+
+    function readIFD(ifdOffset) {
+      var n = read16(ifdOffset);
+      var tags = {};
+      for (var j = 0; j < n; j++) {
+        var entry = ifdOffset + 2 + j * 12;
+        if (entry + 12 > dv.byteLength) break;
+        var tag = read16(entry);
+        var type = read16(entry + 2);
+        var count = read32(entry + 4);
+        var valOffset = entry + 8;
+        var typeSize = {1:1,2:1,3:2,4:4,5:8,6:1,7:1,8:2,9:4,10:8,11:4,12:8}[type] || 1;
+        var total = typeSize * count;
+        var dataOff;
+        if (total > 4) {
+          dataOff = offset + read32(valOffset);
+        } else {
+          dataOff = valOffset;
+        }
+        if (dataOff + total > dv.byteLength) continue;
+        tags[tag] = { type: type, count: count, off: dataOff, dv: dv, little: little };
+        // 记录 ExifIFD 指针
+        if (tag === 0x8769) {
+          tags['__exifIFD'] = offset + read32(valOffset);
+        }
+      }
+      return tags;
+    }
+
+    // 解析值
+    function val(entry) {
+      var dv2 = entry.dv, le = entry.little, t = entry.type, c = entry.count, o = entry.off;
+      function rd16(x){return dv2.getUint16(x, le);}
+      function rd32(x){return dv2.getUint32(x, le);}
+      var s = '';
+      if (t === 2) { // ASCII
+        var bytes = new Uint8Array(dv2.buffer, o, c);
+        s = '';
+        for (var k = 0; k < c; k++) {
+          if (bytes[k] === 0) break;
+          s += String.fromCharCode(bytes[k]);
+        }
+        return s.trim();
+      }
+      if (t === 5) { // RATIONAL
+        return [rd32(o), rd32(o + 4)];
+      }
+      if (t === 10) { // SRATIONAL
+        return [dv2.getInt32(o, le), dv2.getInt32(o + 4, le)];
+      }
+      if (t === 3) return rd16(o);
+      if (t === 4) return rd32(o);
+      if (t === 1) return dv2.getUint8(o);
+      if (t === 7) return '[' + c + ' bytes]';
+      return '?';
+    }
+
+    var tags = readIFD(ifd0);
+    // 主 IFD0
+    for (var t in tags) {
+      if (t === '__exifIFD') continue;
+      var name = TAG_IDS[parseInt(t, 10)];
+      if (!name) continue;
+      result[name] = val(tags[t]);
+    }
+    // Exif IFD
+    if (tags['__exifIFD'] != null) {
+      var exifTags = readIFD(tags['__exifIFD']);
+      for (var t2 in exifTags) {
+        if (t2 === '__exifIFD') continue;
+        var name2 = TAG_IDS[parseInt(t2, 10)];
+        if (!name2 || result[name2] != null) continue;
+        result[name2] = val(exifTags[t2]);
+      }
+    }
+    return result;
+  }
+
+  function fmtExif(name, v) {
+    if (v == null) return '';
+    if (name === 'ExposureTime') {
+      if (Array.isArray(v)) { if (v[1]) return '1/' + Math.round(v[1]/v[0]) + ' s'; return v[0]+'/'+v[1]+' s'; }
+      if (typeof v === 'number' && v !== 0) return '1/' + Math.round(1/v) + ' s';
+      return String(v);
+    }
+    if (name === 'FNumber') {
+      if (Array.isArray(v)) return 'f/' + (v[0]/v[1]).toFixed(1);
+      return 'f/' + parseFloat(v).toFixed(1);
+    }
+    if (name === 'FocalLength' || name === 'FocalLengthIn35mmFilm' || name === 'MaxApertureValue') {
+      if (Array.isArray(v)) return (v[0]/v[1]).toFixed(1) + ' mm';
+      return parseFloat(v).toFixed(1) + ' mm';
+    }
+    if (name === 'ISOSpeedRatings') { return 'ISO ' + v; }
+    if (name === 'ExposureBiasValue') {
+      if (Array.isArray(v)) return (v[0]/v[1]).toFixed(2) + ' EV';
+      return parseFloat(v).toFixed(2) + ' EV';
+    }
+    if (name === 'Flash') {
+      var fmap = {0:'未闪光',1:'已闪光',16:'关闭',24:'自动关闭',25:'自动闪光',29:'自动闪光(无返回光)',32:'闪光不可用'};
+      return fmap[v] || ('代码 ' + v);
+    }
+    if (name === 'WhiteBalance') { return v === 0 ? '自动' : '手动'; }
+    if (name === 'MeteringMode') {
+      var mmap = {0:'未知',1:'平均测光',2:'中央重点',3:'点测光',4:'多点测光',5:'分区测光',6:'局部测光',255:'其他'};
+      return mmap[v] || String(v);
+    }
+    if (name === 'ExposureMode') {
+      var emap = {0:'自动曝光',1:'手动',2:'自动包围'};
+      return emap[v] || String(v);
+    }
+    if (name === 'ExposureProgram') {
+      var pmap = {0:'未定义',1:'手动',2:'程序自动',3:'光圈优先',4:'快门优先',5:'创作程序',6:'运动模式',7:'人像模式',8:'风景模式'};
+      return pmap[v] || String(v);
+    }
+    if (name === 'Orientation') {
+      var omap = {1:'正常',2:'水平翻转',3:'180°旋转',4:'垂直翻转',5:'顺时针90°+翻转',6:'顺时针90°',7:'逆时针90°+翻转',8:'逆时针90°'};
+      return omap[v] || String(v);
+    }
+    if (name === 'ColorSpace') {
+      if (v === 1) return 'sRGB';
+      if (v === 2) return 'Adobe RGB';
+      if (v === 65535) return '未校准';
+      return '未知(' + v + ')';
+    }
+    return String(v);
+  }
+
+  function fmtSize(num) {
+    var units = ['B','KB','MB','GB'];
+    var i = 0;
+    while (num >= 1024 && i < units.length - 1) { num /= 1024; i++; }
+    return num.toFixed(2) + ' ' + units[i];
+  }
+
+  function extFromName(name) {
+    var m = /\.([A-Za-z0-9]+)$/.exec(name || '');
+    return m ? m[1].toUpperCase() : '';
+  }
+
+  function showInfo(img, exif) {
+    var box = $('infoContent');
+    var html = '';
+    function group(title, rows) {
+      if (!rows.length) return;
+      html += '<div class="info-group-title">' + title + '</div>';
+      rows.forEach(function (r) {
+        html += '<div class="info-row"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>';
+      });
+    }
+
+    var fileRows = [
+      ['文件名', state.fileName || '—'],
+      ['文件大小', fmtSize(state.fileSize)],
+      ['文件格式', state.fileExt || '—']
+    ];
+    var px = img.width * img.height;
+    var imageRows = [
+      ['宽度(像素)', img.width],
+      ['高度(像素)', img.height],
+      ['像素总数', px.toLocaleString()],
+      ['图像类型', '浏览器解码']
+    ];
+
+    var colorRows = [];
+    if (exif && exif.ColorSpace != null) {
+      colorRows.push(['色彩空间', fmtExif('ColorSpace', exif.ColorSpace)]);
+    }
+    colorRows.push(['ICC Profile', '浏览器不可读']);
+
+    var exifRows = [];
+    if (exif) {
+      Object.keys(EXIF_CN).forEach(function (en) {
+        if (exif[en] != null && exif[en] !== '') {
+          exifRows.push([EXIF_CN[en], fmtExif(en, exif[en])]);
+        }
+      });
+    }
+
+    group('文件信息', fileRows);
+    group('图像信息', imageRows);
+    group('色彩信息', colorRows);
+    if (!exif || Object.keys(exif).length === 0) {
+      group('EXIF 拍摄信息', [['提示', '未检测到 EXIF 信息']]);
+    } else {
+      group('EXIF 拍摄信息', exifRows);
+    }
+
+    box.innerHTML = html;
+  }
+
+  // ===== 原图显示 canvas =====
+  function pano(img, withPreview) {
+    var c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    c.getContext('2d').drawImage(img, 0, 0);
+    return c;
+  }
+
+  // ===== 读取数值 =====
+  function cfg() {
+    return {
+      combined: $('chkCombined').checked,
+      anchor: $('selAnchor').value,
+      layout: $('selLayout').value,
+      margin: parseFloat($('numMargin').value) / 100,
+      customX: parseFloat($('numX').value) / 100,
+      customY: parseFloat($('numY').value) / 100,
+      gap: parseFloat($('numGap').value) / 1000,
+      combRot: parseInt($('numCombRot').value, 10),
+
+      textEnabled: $('chkText').checked,
+      text: $('txtContent').value,
+      textColor: $('txtColor').value,
+      textStroke: $('chkStroke').checked,
+      textOpacity: parseFloat($('numTextOpacity').value) / 100,
+      textRot: parseInt($('numTextRot').value, 10),
+      textScale: parseFloat($('numTextScale').value) / 100,
+
+      imageEnabled: $('chkImage').checked && !!state.wmImage,
+      imageOpacity: parseFloat($('numImageOpacity').value) / 100,
+      imageRot: parseInt($('numImageRot').value, 10),
+      imageScale: parseFloat($('numImageScale').value) / 100
+    };
+  }
+
+  // ===== 锚点位置计算 =====
+  function position(w, h, bw, bh, anchor, margin, cx, cy) {
+    var m = Math.min(bw, bh) * margin;
+    var x, y;
+    switch (anchor) {
+      case 'tl': x = m; y = m; break;
+      case 'tc': x = (bw - w) / 2; y = m; break;
+      case 'tr': x = bw - w - m; y = m; break;
+      case 'ml': x = m; y = (bh - h) / 2; break;
+      case 'c':  x = (bw - w) / 2; y = (bh - h) / 2; break;
+      case 'mr': x = bw - w - m; y = (bh - h) / 2; break;
+      case 'bl': x = m; y = bh - h - m; break;
+      case 'bc': x = (bw - w) / 2; y = bh - h - m; break;
+      case 'br': x = bw - w - m; y = bh - h - m; break;
+      case 'custom': x = bw * cx - w / 2; y = bh * cy - h / 2; break;
+      default: x = bw - w - m; y = bh - h - m;
+    }
+    return [x, y];
+  }
+
+  // ===== 文本水印渲染到离屏 canvas =====
+  function renderText(c, bbW, bbH, cfg) {
+    if (!cfg.textEnabled || !cfg.text) return null;
+    var short = Math.min(bbW, bbH);
+    var fontSize = Math.max(8, short * cfg.textScale);
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d');
+    ctx.font = 'bold ' + fontSize + 'px "Microsoft YaHei UI", "PingFang SC", sans-serif';
+    var tw = ctx.measureText(cfg.text).width;
+    var th = fontSize * 1.2;
+    var pad = fontSize * 0.15;
+    canvas.width = Math.ceil(tw + pad * 2 + (cfg.textStroke ? fontSize * 0.15 : 0));
+    canvas.height = Math.ceil(th + pad * 2);
+
+    ctx = canvas.getContext('2d');
+    ctx.font = 'bold ' + fontSize + 'px "Microsoft YaHei UI", "PingFang SC", sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.globalAlpha = cfg.textOpacity;
+    var x = pad, y = canvas.height / 2;
+    if (cfg.textStroke) {
+      ctx.lineWidth = Math.max(1, fontSize * 0.08);
+      ctx.strokeStyle = '#000000';
+      ctx.strokeText(cfg.text, x, y);
+    }
+    ctx.fillStyle = cfg.textColor;
+    ctx.fillText(cfg.text, x, y);
+    return canvas;
+  }
+
+  // ===== 图片水印渲染到离屏 canvas =====
+  function renderImage(c, bbW, bbH, cfg) {
+    if (!cfg.imageEnabled || !state.wmImage) return null;
+    var short = Math.min(bbW, bbH);
+    var targetW = Math.max(8, short * cfg.imageScale);
+    var ratio = targetW / state.wmImage.width;
+    var w = targetW, h = state.wmImage.height * ratio;
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(w); canvas.height = Math.ceil(h);
+    var ctx = canvas.getContext('2d');
+    ctx.globalAlpha = cfg.imageOpacity;
+    ctx.drawImage(state.wmImage, 0, 0, w, h);
+    return canvas;
+  }
+
+  // ===== 旋转画布 =====
+  function rotateCanvas(src, deg) {
+    if (!deg) return src;
+    var rad = deg * Math.PI / 180;
+    var w = src.width, h = src.height;
+    var nw = Math.ceil(Math.abs(w * Math.cos(rad)) + Math.abs(h * Math.sin(rad)));
+    var nh = Math.ceil(Math.abs(w * Math.sin(rad)) + Math.abs(h * Math.cos(rad)));
+    var canvas = document.createElement('canvas');
+    canvas.width = nw; canvas.height = nh;
+    var ctx = canvas.getContext('2d');
+    ctx.translate(nw / 2, nh / 2);
+    ctx.rotate(rad);
+    ctx.drawImage(src, -w / 2, -h / 2);
+    return canvas;
+  }
+
+  // ===== 组合文本+图片 =====
+  function combine(txtCanvas, imgCanvas, cfg, short) {
+    var gap = short * cfg.gap;
+    var hasT = !!txtCanvas, hasI = !!imgCanvas;
+    if (!hasT && !hasI) return null;
+    if (!hasT) return rotateCanvas(imgCanvas, cfg.imageRot);
+    if (!hasI) return rotateCanvas(txtCanvas, cfg.textRot);
+
+    var tW = txtCanvas.width, tH = txtCanvas.height;
+    var iW = imgCanvas.width, iH = imgCanvas.height;
+
+    var canvas, ctx;
+    if (cfg.layout === 'vertical') {
+      var totalH = tH + iH + gap;
+      var maxW = Math.max(tW, iW);
+      canvas = document.createElement('canvas');
+      canvas.width = maxW; canvas.height = totalH;
+      ctx = canvas.getContext('2d');
+      ctx.drawImage(imgCanvas, (maxW - iW) / 2, 0);
+      ctx.drawImage(txtCanvas, (maxW - tW) / 2, iH + gap);
+    } else {
+      var totalW = tW + iW + gap;
+      var maxH = Math.max(tH, iH);
+      canvas = document.createElement('canvas');
+      canvas.width = totalW; canvas.height = maxH;
+      ctx = canvas.getContext('2d');
+      ctx.drawImage(imgCanvas, 0, (maxH - iH) / 2);
+      ctx.drawImage(txtCanvas, iW + gap, (maxH - tH) / 2);
+    }
+    return rotateCanvas(canvas, cfg.combRot);
+  }
+
+  // ===== 渲染水印到目标画布 =====
+  function drawWatermark(c, cfg) {
+    var bw = c.width, bh = c.height;
+    var short = Math.min(bw, bh);
+    var txtCanvas = renderText(c, bw, bh, cfg);
+    if (txtCanvas) txtCanvas = rotateCanvas(txtCanvas, cfg.textRot);
+    var imgCanvas = renderImage(c, bw, bh, cfg);
+    if (imgCanvas) imgCanvas = rotateCanvas(imgCanvas, cfg.imageRot);
+
+    var ctx = c.getContext('2d');
+
+    if (cfg.combined && cfg.textEnabled && cfg.imageEnabled) {
+      var combined = combine(txtCanvas, imgCanvas, cfg, short);
+      if (combined) {
+        var p = position(combined.width, combined.height, bw, bh, cfg.anchor, cfg.margin, cfg.customX, cfg.customY);
+        ctx.drawImage(combined, p[0], p[1]);
+      }
+    } else {
+      if (imgCanvas && cfg.imageEnabled) {
+        var pi = position(imgCanvas.width, imgCanvas.height, bw, bh,
+          cfg.combined ? cfg.anchor : $('selImageAnchor').value,
+          cfg.margin, cfg.customX, cfg.customY);
+        ctx.drawImage(imgCanvas, pi[0], pi[1]);
+      }
+      if (txtCanvas && cfg.textEnabled) {
+        var pt = position(txtCanvas.width, txtCanvas.height, bw, bh,
+          cfg.combined ? cfg.anchor : $('selTextAnchor').value,
+          cfg.margin, cfg.customX, cfg.customY);
+        ctx.drawImage(txtCanvas, pt[0], pt[1]);
+      }
+    }
+  }
+
+  // ===== 实时预览 =====
+  function render() {
+    if (!state.baseImage) return;
+    var maxSide = 800;
+    var bw = state.baseImage.width, bh = state.baseImage.height;
+    var scale = 1;
+    if (Math.max(bw, bh) > maxSide) scale = maxSide / Math.max(bw, bh);
+    var cw = Math.max(1, Math.round(bw * scale));
+    var ch = Math.max(1, Math.round(bh * scale));
+
+    var c = previewCanvas;
+    c.width = cw; c.height = ch;
+    var ctx = c.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(state.baseImage, 0, 0, cw, ch);
+
+    var cfg = cfg();
+    // 按比例缩放水印参数使用（短边基于预览尺寸）
+    drawWatermark(c, cfg);
+
+    // 更新左边原图（仅第一次，避免重绘开销）
+    statusBar.textContent = '预览已更新';
+  }
+
+  // ===== 导出 =====
+  $('btnExport').addEventListener('click', function () {
+    if (!state.baseImage) return;
+    var c = document.createElement('canvas');
+    c.width = state.baseImage.width;
+    c.height = state.baseImage.height;
+    var ctx = c.getContext('2d');
+    ctx.drawImage(state.baseImage, 0, 0);
+    drawWatermark(c, cfg());
+
+    var type = 'image/png';
+    var ext = 'png';
+    c.toBlob(function (blob) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'watermarked.' + ext;
+      a.click();
+      URL.revokeObjectURL(url);
+      statusBar.textContent = '已导出 watermarked.png';
+    }, type);
+  });
+
+  // 初始化
+  $('combinedSettings').style.display = '';
+  $('independentPos').style.display = 'none';
+})();
+</script>
+</body>
+</html>

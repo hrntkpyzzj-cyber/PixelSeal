@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Test and lint caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# PyInstaller and release artifacts
+build/
+dist/
+*.exe
+*.msi
+*.dmg
+*.AppImage
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local planning/tool metadata
+.zcode/
+
+# Application output
+*_watermarked.*
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
