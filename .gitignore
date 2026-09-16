@@ -39,6 +39,9 @@ dist/
 # Local planning/tool metadata
 .zcode/
 
+# Local GitHub upload staging
+github-upload/
+
 # Application output
 *_watermarked.*
 *.log
