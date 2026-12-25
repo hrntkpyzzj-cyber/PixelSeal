@@ -2,7 +2,9 @@
   <img src="app/resources/PixelSeal.png" width="144" alt="PixelSeal 图标">
   <h1>PixelSeal 图片加水印</h1>
   <p>一款本地运行的桌面图片水印工具，支持文本、图片及图文组合水印。</p>
+  <p><strong>第一代（v1.0.0）</strong> · 2026-12-25 发布</p>
 
+  ![版本](https://img.shields.io/badge/version-v1.0.0%20%E7%AC%AC%E4%B8%80%E4%BB%A3-0A84FF?style=flat-square)
   ![平台](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4?style=flat-square)
   ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
   ![GUI](https://img.shields.io/badge/GUI-PySide6-41CD52?style=flat-square&logo=qt&logoColor=white)
@@ -10,11 +12,15 @@
 
 PixelSeal 是一款面向摄影、自媒体和日常图片处理的桌面水印工具。它可以同时添加文本水印和图片水印，并提供批量加水印、按画面比例分组配置、逐张预览和批量导出能力。
 
+当前版本为 **第一代（v1.0.0）**，界面分为五个区域：① 顶部工具栏　② 批量图片列表　③ 原图预览　④ 加水印后实时预览　⑤ 水印调整面板，对应下图的蓝色编号。
+
 所有图片均在本机处理，不会上传到网络。
 
-![PixelSeal 主界面](docs/images/main-window.png)
+![PixelSeal 主界面（带分区标注）](docs/images/main-window-annotated.png)
 
-> 更完整的图文介绍（含界面说明、导出选项解释、超大图优化与效果示例）见 [docs/introduction.md](docs/introduction.md)。
+*主界面分区：① 顶部工具栏　② 批量图片列表　③ 原图预览　④ 加水印后实时预览　⑤ 水印调整面板*
+
+> 更完整的图文介绍（含各窗口区域详解、导出选项解释、超大图优化与效果示例）见 [docs/introduction.md](docs/introduction.md)。
 
 ## 功能
 
