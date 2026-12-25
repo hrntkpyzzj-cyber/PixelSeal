@@ -25,6 +25,7 @@ class InfoPanel(QWidget):
 
         title = QLabel("图片信息")
         title.setObjectName("TitleLabel")
+        self._title_label = title
         layout.addWidget(title)
 
         self.stack = QStackedWidget()
@@ -57,6 +58,10 @@ class InfoPanel(QWidget):
 
         self.stack.setCurrentIndex(0)
         layout.addWidget(self.stack)
+
+    def hide_title(self):
+        """隐藏自身标题（用于放入可折叠分区时避免标题重复）"""
+        self._title_label.setVisible(False)
 
     def show_info(self, info: Optional[ImageInfo]):
         self.tree.clear()

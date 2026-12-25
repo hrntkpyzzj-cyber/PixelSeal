@@ -38,6 +38,7 @@ dist/
 
 # Local planning/tool metadata
 .zcode/
+.workbuddy/
 
 # Local GitHub upload staging
 github-upload/

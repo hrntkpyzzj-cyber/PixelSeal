@@ -14,12 +14,12 @@ PREVIEW_MAX = 800  # 预览长边像素上限
 
 
 def make_preview_base(image: Image.Image, max_side: int = PREVIEW_MAX) -> Image.Image:
-    w, h = image.size
-    long_side = max(w, h)
-    if long_side <= max_side:
+    """生成预览底图。用 thumbnail 就地缩放，避免大尺寸 resize 产生额外拷贝。"""
+    if max(image.size) <= max_side:
         return image.copy()
-    ratio = max_side / long_side
-    return image.resize((max(1, int(w * ratio)), max(1, int(h * ratio))), Image.LANCZOS)
+    base = image.copy()
+    base.thumbnail((max_side, max_side), Image.LANCZOS)
+    return base
 
 
 class LoadWorker(QThread):

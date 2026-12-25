@@ -184,10 +184,23 @@ QComboBox QAbstractItemView {
 }
 QSpinBox::up-button, QSpinBox::down-button,
 QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {
-    width: 16px;
+    width: 14px;
     border: none;
     background: transparent;
 }
+
+/* ---------- 可折叠分区标题 ---------- */
+QToolButton#SectionHeaderBtn {
+    background: transparent;
+    border: none;
+    color: #8E8E93;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    padding: 8px 4px 4px 4px;
+    border-radius: 6px;
+}
+QToolButton#SectionHeaderBtn:hover { color: #007AFF; }
 
 /* ---------- iOS 开关样式复选框 ---------- */
 QCheckBox {
@@ -316,7 +329,57 @@ QToolTip {
     border-radius: 6px;
     padding: 6px 10px;
 }
+
+/* ---------- 对话框 / 列表 / 下拉弹层（避免跟随系统深色变成黑底） ---------- */
+QDialog, QMessageBox {
+    background-color: #F2F2F7;
+}
+QListWidget, QListView, QTreeView {
+    background-color: #F2F2F7;
+    border: none;
+}
+QComboBox QAbstractItemView {
+    background-color: #FFFFFF;
+    color: #1C1C1E;
+    border: 1px solid #E5E5EA;
+    selection-background-color: #E9E9EB;
+    selection-color: #1C1C1E;
+    outline: none;
+}
+QProgressBar {
+    background-color: #E9E9EB;
+    border: none;
+    border-radius: 4px;
+    height: 8px;
+    text-align: center;
+}
+QProgressBar::chunk {
+    background-color: #007AFF;
+    border-radius: 4px;
+}
 """
 
 # 兼容旧引用
 DARK_QSS = IOS_LIGHT_QSS
+
+
+def apply_light_palette(app):
+    """固定浅色调色板：系统开启深色模式时，未被 QSS 覆盖的原生部件也不会变黑"""
+    from PySide6.QtGui import QPalette, QColor
+
+    pal = app.palette()
+    pal.setColor(QPalette.Window, QColor("#F2F2F7"))
+    pal.setColor(QPalette.WindowText, QColor("#1C1C1E"))
+    pal.setColor(QPalette.Base, QColor("#FFFFFF"))
+    pal.setColor(QPalette.AlternateBase, QColor("#F2F2F7"))
+    pal.setColor(QPalette.Text, QColor("#1C1C1E"))
+    pal.setColor(QPalette.Button, QColor("#FFFFFF"))
+    pal.setColor(QPalette.ButtonText, QColor("#1C1C1E"))
+    pal.setColor(QPalette.Highlight, QColor("#007AFF"))
+    pal.setColor(QPalette.HighlightedText, QColor("#FFFFFF"))
+    pal.setColor(QPalette.ToolTipBase, QColor("#1C1C1E"))
+    pal.setColor(QPalette.ToolTipText, QColor("#FFFFFF"))
+    pal.setColor(QPalette.PlaceholderText, QColor("#8E8E93"))
+    pal.setColor(QPalette.Disabled, QPalette.Text, QColor("#C7C7CC"))
+    pal.setColor(QPalette.Disabled, QPalette.ButtonText, QColor("#C7C7CC"))
+    app.setPalette(pal)

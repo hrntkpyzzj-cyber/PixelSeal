@@ -79,6 +79,8 @@ class WatermarkConfig:
     image_opacity: float = 0.5
     image_rotation: float = 0.0
     image_scale: float = 0.25
+    # 图片水印形状裁切: original=原图 | square=正方形 | circle=圆形 | rounded=圆角方形
+    image_shape: str = "original"
     _wm_image: Optional[Image.Image] = field(default=None, repr=False)
 
     def clone(self) -> "WatermarkConfig":
@@ -216,11 +218,12 @@ class WatermarkApplier:
 
         gap_px = int(short * cfg.combined_gap)
 
-        # 先应用各自的旋转与透明度
+        # 组合模式 = 图文合成一体：各自只应用透明度，不应用各自旋转。
+        # 整体朝向统一由 combined_rotation 控制，避免内部错位/歪斜。
         if img_wm is not None:
-            img_wm = cls._transform(img_wm, cfg.image_rotation, cfg.image_opacity)
+            img_wm = cls._transform(img_wm, 0.0, cfg.image_opacity)
         if txt_wm is not None:
-            txt_wm = cls._transform(txt_wm, cfg.text_rotation, cfg.text_opacity)
+            txt_wm = cls._transform(txt_wm, 0.0, cfg.text_opacity)
 
         if cfg.combined_layout == "vertical":
             # 上下布局
@@ -323,7 +326,43 @@ class WatermarkApplier:
         target_w = max(8, int(short * cfg.image_scale))
         ratio = target_w / wm.width
         new_size = (target_w, max(1, int(wm.height * ratio)))
-        return wm.resize(new_size, Image.LANCZOS)
+        out = wm.resize(new_size, Image.LANCZOS)
+        out = cls._apply_shape(out, getattr(cfg, "image_shape", "original"))
+        return out
+
+    # ---------- 形状裁切 ----------
+    @staticmethod
+    def _apply_shape(img: Image.Image, shape: str) -> Image.Image:
+        """把 RGBA 水印图按所选形状裁切/遮罩。
+
+        支持: original(原图) | square(正方形) | circle(圆形) | rounded(圆角方形)
+        square/circle/rounded 均以短边为准居中裁切。
+        遮罩用 4x 超采样绘制后缩小，保证边缘平滑。
+        """
+        if not shape or shape == "original":
+            return img
+        img = img.convert("RGBA")
+        w, h = img.size
+        s = min(w, h)
+        left, top = (w - s) // 2, (h - s) // 2
+        sq = img.crop((left, top, left + s, top + s))
+
+        if shape == "square":
+            return sq
+        if shape not in ("circle", "rounded"):
+            return img
+
+        ss = 4  # 超采样倍数
+        mask = Image.new("L", (s * ss, s * ss), 0)
+        d = ImageDraw.Draw(mask)
+        if shape == "circle":
+            d.ellipse((0, 0, s * ss - 1, s * ss - 1), fill=255)
+        else:  # rounded
+            r = max(8 * ss, int(s * ss * 0.18))
+            d.rounded_rectangle((0, 0, s * ss - 1, s * ss - 1), radius=r, fill=255)
+        mask = mask.resize((s, s), Image.LANCZOS)
+        sq.putalpha(mask)
+        return sq
 
     # ---------- 位置计算 ----------
     @staticmethod

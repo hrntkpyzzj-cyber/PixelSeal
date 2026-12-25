@@ -14,7 +14,7 @@ except Exception as _e:
     print("pillow-heif 未启用:", _e)
 
 from app.ui.main_window import MainWindow
-from app.ui.styles import IOS_LIGHT_QSS
+from app.ui.styles import IOS_LIGHT_QSS, apply_light_palette
 
 
 def _resource_path(rel: str) -> str:
@@ -27,6 +27,7 @@ def main():
     app = QApplication(sys.argv)
     app.setApplicationName("PixelSeal")
     app.setWindowIcon(QIcon(_resource_path(os.path.join("app", "resources", "PixelSeal.ico"))))
+    apply_light_palette(app)
     app.setStyleSheet(IOS_LIGHT_QSS)
     win = MainWindow()
     win.setWindowIcon(QIcon(_resource_path(os.path.join("app", "resources", "PixelSeal.ico"))))
