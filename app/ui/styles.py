@@ -102,7 +102,7 @@ QLabel#PlaceholderLabel {
     padding: 30px;
 }
 QLabel#PathLabel {
-    color: #C7C7CC;
+    color: #8E8E93;
     font-size: 12px;
 }
 QLabel#PathLabel[active="true"] {

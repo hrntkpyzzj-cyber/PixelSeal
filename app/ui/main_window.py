@@ -333,9 +333,11 @@ class MainWindow(QMainWindow):
     # ---------- 批量导入 ----------
     def open_images(self):
         filters = "图片 (%s);;全部 (*.*)" % " ".join(f"*.{e}" for e in SUPPORTED_IMPORT_EXTS)
-        paths, _ = QFileDialog.getOpenFileNames(self, "选择图片（可多选）", "", filters)
+        start_dir = self._settings().value("last_import_dir", "")
+        paths, _ = QFileDialog.getOpenFileNames(self, "选择图片（可多选）", start_dir, filters)
         if not paths:
             return
+        self._settings().setValue("last_import_dir", os.path.dirname(paths[0]))
         self._load_paths(paths)
 
     def _load_paths(self, paths: List[str]):
@@ -522,6 +524,7 @@ class MainWindow(QMainWindow):
             out_dir=opts["out_dir"], fmt=opts["ext"],
             quality=opts["quality"], exif_mode=opts["exif_mode"],
             max_side=opts["max_side"], naming=opts["naming"],
+            max_bytes=opts["max_bytes"],
             parent=self,
         )
         self._export_worker.progress.connect(self._on_export_progress)

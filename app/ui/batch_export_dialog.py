@@ -60,14 +60,24 @@ class BatchExportDialog(QDialog):
         # 压缩质量（只对有损格式有意义）
         self.spn_quality = QSpinBox()
         self.spn_quality.setRange(1, 100)
-        self.spn_quality.setValue(95)
+        self.spn_quality.setValue(100)
         self.spn_quality.setSuffix(" %")
         self.spn_quality.setToolTip(
-            "JPG/WebP/HEIC/AVIF 的压缩质量：95% 属于高质量，数值越高质量越好、文件越大。\n"
+            "JPG/WebP/HEIC/AVIF 的压缩质量：默认 100% 为最高画质，95% 也属于高画质；数值越高质量越好、文件越大。\n"
             "PNG/TIF/BMP 是无损格式，不受此项影响（选项会自动变灰）。\n"
             "注意：这不是缩放比例，导出尺寸请在「最长边」设置。"
         )
         form.addRow("图片质量（仅压缩格式）", self.spn_quality)
+
+        self.chk_max_bytes = QCheckBox("限制输出文件大小")
+        self.spn_max_bytes = QSpinBox()
+        self.spn_max_bytes.setRange(1, 102400)
+        self.spn_max_bytes.setValue(20)
+        self.spn_max_bytes.setSuffix(" MB")
+        size_row = QHBoxLayout()
+        size_row.addWidget(self.chk_max_bytes)
+        size_row.addWidget(self.spn_max_bytes)
+        form.addRow("文件大小上限", size_row)
 
         # EXIF 处理
         self.cmb_exif = QComboBox()
@@ -101,10 +111,11 @@ class BatchExportDialog(QDialog):
         root.addLayout(form)
 
         tip = QLabel(
-            "关于「图片质量 95%」：它只控制 JPG/WebP/HEIC/AVIF 的压缩程度，"
-            "95% 是高画质；数值越低文件越小但画质下降。\n"
-            "PNG/TIF/BMP 为无损格式，不受影响。它不是图片缩放比例，"
-            "要缩小尺寸请设置「最长边」。\n"
+            "关于「图片质量」：默认 100%（最高画质），只控制 JPG/WebP/HEIC/AVIF 的压缩程度，"
+            "数值越低文件越小但画质下降。PNG/TIF/BMP 为无损格式，不受影响。"
+            "它不是图片缩放比例，要缩小尺寸请设置「最长边」。\n"
+            "「文件大小上限」按每张导出图片计算，通过降低有损格式画质尝试达标；"
+            "勾选后若选择 PNG/TIF/BMP 等无损格式会直接导出失败，请先关闭该限制。\n"
             "批量导出会从原文件重新加载全分辨率图像，同名文件自动追加序号避免覆盖。"
         )
         tip.setObjectName("PathLabel")
@@ -119,6 +130,8 @@ class BatchExportDialog(QDialog):
         root.addWidget(btns)
 
         self.cmb_format.currentIndexChanged.connect(self._update_quality_enabled)
+        self.chk_max_bytes.toggled.connect(self.spn_max_bytes.setEnabled)
+        self.spn_max_bytes.setEnabled(False)
         self._update_quality_enabled()
 
     def _update_quality_enabled(self):
@@ -144,6 +157,7 @@ class BatchExportDialog(QDialog):
             "out_dir": self.edt_out_dir.text().strip(),
             "ext": self._current_ext(),
             "quality": self.spn_quality.value(),
+            "max_bytes": self.spn_max_bytes.value() * 1024 * 1024 if self.chk_max_bytes.isChecked() else 0,
             "exif_mode": mode,
             "max_side": self.spn_max_side.value(),
             "naming": self.cmb_naming.currentData(),

@@ -140,6 +140,7 @@ class BatchExportWorker(QThread):
                  exif_mode: str,
                  max_side: int,
                  naming: str,
+                 max_bytes: int = 0,
                  parent=None):
         super().__init__(parent)
         self._items = list(items)
@@ -151,6 +152,7 @@ class BatchExportWorker(QThread):
         self._exif_mode = exif_mode
         self._max_side = max_side
         self._naming = naming
+        self._max_bytes = max_bytes
         self._cancelled = False
 
     def cancel(self):
@@ -199,11 +201,19 @@ class BatchExportWorker(QThread):
                 cfg = self._cfg_for(item)
                 out = WatermarkApplier.apply(base, cfg)
                 out_path = _unique_path(self._out_path(item, i))
-                ImageLoader.save(
-                    out, out_path, fmt=self._fmt, quality=self._quality,
-                    keep_icc=True, keep_exif=self._exif_mode != "strip_all",
-                    exif_mode=self._exif_mode,
-                )
+                quality = self._quality
+                while True:
+                    ImageLoader.save(
+                        out, out_path, fmt=self._fmt, quality=quality,
+                        keep_icc=True, keep_exif=self._exif_mode != "strip_all",
+                        exif_mode=self._exif_mode,
+                    )
+                    if not self._max_bytes or os.path.getsize(out_path) <= self._max_bytes:
+                        break
+                    if self._fmt not in {"jpg", "jpeg", "webp", "heic", "avif"} or quality <= 10:
+                        os.remove(out_path)
+                        raise ValueError("无法在当前格式和尺寸下满足文件大小上限")
+                    quality = max(10, quality - 5)
                 ok += 1
                 self.progress.emit(i, total, out_path)
             except Exception as e:

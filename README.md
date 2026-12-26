@@ -2,9 +2,9 @@
   <img src="app/resources/PixelSeal.png" width="144" alt="PixelSeal 图标">
   <h1>PixelSeal 图片加水印</h1>
   <p>一款本地运行的桌面图片水印工具，支持文本、图片及图文组合水印。</p>
-  <p><strong>第一代（v1.0.0）</strong> · 2026-12-25 发布</p>
+  <p><strong>第一代（v1.1）</strong> · 基于 v1.0.0 更新 · 2026-12-27 发布</p>
 
-  ![版本](https://img.shields.io/badge/version-v1.0.0%20%E7%AC%AC%E4%B8%80%E4%BB%A3-0A84FF?style=flat-square)
+  ![版本](https://img.shields.io/badge/version-v1.1%20%E7%AC%AC%E4%B8%80%E4%BB%A3-0A84FF?style=flat-square)
   ![平台](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4?style=flat-square)
   ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
   ![GUI](https://img.shields.io/badge/GUI-PySide6-41CD52?style=flat-square&logo=qt&logoColor=white)
@@ -12,7 +12,7 @@
 
 PixelSeal 是一款面向摄影、自媒体和日常图片处理的桌面水印工具。它可以同时添加文本水印和图片水印，并提供批量加水印、按画面比例分组配置、逐张预览和批量导出能力。
 
-当前版本为 **第一代（v1.0.0）**，界面分为五个区域：① 顶部工具栏　② 批量图片列表　③ 原图预览　④ 加水印后实时预览　⑤ 水印调整面板，对应下图的蓝色编号。
+当前版本为 **第一代 v1.1**（在 v1.0.0 基础上更新），界面分为五个区域：① 顶部工具栏　② 批量图片列表　③ 原图预览　④ 加水印后实时预览　⑤ 水印调整面板，对应下图的蓝色编号。
 
 所有图片均在本机处理，不会上传到网络。
 
@@ -21,6 +21,7 @@ PixelSeal 是一款面向摄影、自媒体和日常图片处理的桌面水印�
 *主界面分区：① 顶部工具栏　② 批量图片列表　③ 原图预览　④ 加水印后实时预览　⑤ 水印调整面板*
 
 > 更完整的图文介绍（含各窗口区域详解、导出选项解释、超大图优化与效果示例）见 [docs/introduction.md](docs/introduction.md)。
+> v1.1 相对 v1.0.0 的变更见 [v1.1 更新说明](docs/v1.1-update.md)。
 
 ## 功能
 
@@ -59,21 +60,22 @@ PixelSeal 是一款面向摄影、自媒体和日常图片处理的桌面水印�
 ## 下载使用
 
 1. 打开本仓库的 **Releases** 页面。
-2. 下载最新的 `PixelSeal.exe`。
+2. 下载最新版 `v1.1` 的 `PixelSeal.exe`（旧版 `v1.0.0` 仍保留在 Releases 中，可按需回退）。
 3. 双击运行，不需要另外安装 Python。
 
 当前发布的 Windows 程序尚未进行代码签名。如果系统出现 SmartScreen 提示，请先确认文件来自本仓库，再选择“更多信息”并继续运行。
 
 ## 基本流程
 
-1. 点击“批量导入”（或 `Ctrl+O`），可多选图片；也可直接把图片拖入窗口。
+1. 点击“批量导入”（或 `Ctrl+O`），可多选图片；也可直接把图片拖入窗口。导入窗口会记住上一次成功导入所在的文件夹。
 2. 左侧批量列表会显示每张图的缩略图、文件名与画面比例（横图/竖图/方图等）。
 3. 点击列表中任意一张，中间区域即时显示该图的原图与加水印后预览。
 4. 在右侧“水印调整”面板：
    - 关闭“按画面比例分组配置”：所有图片共用一份水印参数。
    - 开启后：可在“当前编辑”下拉框切换横图/竖图/方图等，分别为每种比例设置独立水印位置与文字。
 5. 点击“批量导出”（`Ctrl+E`），选择输出目录、格式、压缩质量、EXIF 隐私、最长边、命名规则后开始导出。
-   - **“图片质量 95%”** 只控制 JPG/WebP/HEIC/AVIF 的压缩程度，95% 属于高画质；它不是缩放比例，PNG/TIF/BMP 为无损格式不受影响。想缩小图片请设置“最长边”。
+   - **“图片质量”默认 100%（最高画质）**，只控制 JPG/WebP/HEIC/AVIF 的压缩程度，95% 也属于高画质；它不是缩放比例，PNG/TIF/BMP 为无损格式不受影响。想缩小图片请设置“最长边”。
+   - **“文件大小上限”**（v1.1 新增，仅批量导出）：按每张图片分别限制输出体积，默认 20 MB；启用后 JPG/WebP/HEIC/AVIF 会通过逐步降低画质尝试达标，不自动缩小尺寸；PNG/TIF/BMP 无损格式勾选后会导出失败，需先关闭该限制。详见 [v1.1 更新说明](docs/v1.1-update.md)。
 6. 如需重复使用相同参数，可先保存为预设（预设会一并保存各比例分组配置）。
 
 **关于超大图片**：列表里只保留显示尺寸的工作图（最长边 1600px），导出时再从原文件逐张加载全分辨率图像。因此一次导入很多张大图也不会占满内存；JPEG 会先以低采样解码，1 亿像素左右的图片通常几秒内即可导入。原文件尺寸仍会显示在图片名称旁边。
@@ -155,6 +157,7 @@ dist/PixelSeal.exe
 │     └─ styles.py             # iOS 浅色主题样式
 ├─ docs/
 │  ├─ introduction.md      # 带图片的项目介绍文档
+│  ├─ v1.1-update.md       # v1.1 相对 v1.0.0 的更新说明
 │  └─ images/              # 界面截图与效果示例
 ├─ PixelSeal.html          # 浏览器界面原型，不是桌面程序入口
 ├─ PixelSeal.spec          # PyInstaller 打包配置

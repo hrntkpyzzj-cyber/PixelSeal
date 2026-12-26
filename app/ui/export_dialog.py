@@ -46,10 +46,10 @@ class ExportDialog(QDialog):
         # 压缩质量（只对有损格式有意义）
         self.sld_quality = QSpinBox()
         self.sld_quality.setRange(1, 100)
-        self.sld_quality.setValue(95)
+        self.sld_quality.setValue(100)
         self.sld_quality.setSuffix(" %")
         self.sld_quality.setToolTip(
-            "JPG/WebP/HEIC/AVIF 的压缩质量：95% 属于高质量，数值越高质量越好、文件越大。\n"
+            "JPG/WebP/HEIC/AVIF 的压缩质量：默认 100% 为最高画质，95% 也属于高画质；数值越高质量越好、文件越大。\n"
             "PNG/TIF/BMP 是无损格式，不受此项影响（选项会自动变灰）。\n"
             "注意：这不是缩放比例，导出尺寸请在「最长边」设置。"
         )
@@ -72,7 +72,7 @@ class ExportDialog(QDialog):
         root.addLayout(form)
 
         tip = QLabel(
-            "关于「图片质量 95%」：只控制 JPG/WebP/HEIC/AVIF 的压缩程度，95% 为高画质；"
+            "关于「图片质量」：默认 100%（最高画质），只控制 JPG/WebP/HEIC/AVIF 的压缩程度；"
             "PNG/TIF/BMP 无损格式不受影响，也不是缩放比例（缩放请设「最长边」）。\n"
             "提示：剥离 EXIF 会同时移除 GPS 位置等隐私信息；保留 EXIF 可维持版权与拍摄参数。"
         )
